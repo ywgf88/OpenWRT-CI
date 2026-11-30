@@ -53,6 +53,9 @@ CONFIG_PACKAGE_kmod-nft-tproxy=y
 CONFIG_PACKAGE_kmod-nft-xfrm=y
 CONFIG_PACKAGE_kmod-tun=y
 CONFIG_PACKAGE_kmod-wireguard=y
+# BBR 拥塞控制：tcp_bbr.ko + fq 公平队列（sch_fq.ko 由 kmod-sched 提供）
+CONFIG_PACKAGE_kmod-sched=y
+CONFIG_PACKAGE_kmod-tcp-bbr=y
 #组件调整
 CONFIG_PACKAGE_autocore=y
 CONFIG_PACKAGE_cpufreq=y

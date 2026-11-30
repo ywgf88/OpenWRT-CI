@@ -24,6 +24,12 @@ set_sysctl net.ipv4.tcp_rmem "4096 87380 16777216"
 set_sysctl net.ipv4.tcp_wmem "4096 65536 16777216"
 set_sysctl net.netfilter.nf_conntrack_max 65536
 
+# BBR 拥塞控制 + fq 队列（模块由 kmod-sched / kmod-tcp-bbr 提供；先兜底加载）
+modprobe tcp_bbr 2>/dev/null
+modprobe sch_fq 2>/dev/null
+set_sysctl net.ipv4.tcp_congestion_control bbr
+set_sysctl net.core.default_qdisc fq
+
 sysctl -p >/dev/null 2>&1
 
 # DNS 缓存
