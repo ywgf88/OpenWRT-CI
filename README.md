@@ -163,6 +163,7 @@ df -h /mnt/data
 | 高通平台 | `Settings.sh` | 配置名含 `WIFI-NO` 时把 DTS 引用切到 `ipq6018/ipq8074-nowifi.dtsi` 以缩小 Q6 固件 |
 | 闲置分区挂载 | `Scripts/Settings.sh` + `Files/` | 把 `Files/etc/init.d/mtd19-data`、`Files/etc/uci-defaults/99-mtd19-data` 安装进 `package/base-files/files/`，开机把 mtd19 建成 UBI 卷挂到 `/mnt/data` |
 | 内存调优 | `Files/etc/uci-defaults/97-ram-tune` + `Files/etc/init.d/homeproxy-ram` | 首启一次：dnsmasq `cachesize=8192`、`log_size=256`、sysctl 网络缓冲与 conntrack；每boot：homeproxy 看板软链到 `/tmp/homeproxy-dashboard` |
+| 内置跑分工具 | `Files/usr/bin/coremark` + `Scripts/Settings.sh` | 静态 aarch64 CoreMark 二进制装到 `/usr/bin/coremark`，开机后直接 `coremark`（默认 110000 次迭代约 8~20 秒）；Settings.sh 会校验 sha256 与可执行位，不匹配即失败 |
 
 `IPv4-Default.sh` 在 `make defconfig` 之前执行，核心是让生成器跳过 IPv6 分支，并用首启脚本兜底清理：
 
@@ -191,7 +192,7 @@ bash "$GITHUB_WORKSPACE/Scripts/IPv4-Default.sh"
 .github/workflows/disabled/    AIROHA-ALL / MTK-ALL / OWRT-ALL / QCB-ALL / WRT-TEST（停用）
 .github/scripts/              宿主 Go / LLVM / Rust / i2c-tools 准备，构建报告收集
 Config/                       IPQ60XX-WIFI-YES.txt（设备）/ GENERAL.txt（公共）/ disabled/
-Files/                        etc/init.d（mtd19-data）/ etc/uci-defaults（99-mtd19-data）
+Files/                        etc/init.d（mtd19-data）/ etc/uci-defaults（99-mtd19-data）/ usr/bin（coremark）
 Scripts/                      Packages.sh（插件源）/ Settings.sh（默认设置）
                               Handles.sh（补丁）/ IPv4-Default.sh（纯 IPv4）
 ```

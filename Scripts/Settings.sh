@@ -58,10 +58,22 @@ fi
 #把 mtd19 闲置分区做成 /mnt/data（Redmi AX5 大分区布局）
 CI_FILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/Files"
 if [ -d "$CI_FILES" ]; then
-	install -d ./package/base-files/files/etc/init.d ./package/base-files/files/etc/uci-defaults
+	install -d ./package/base-files/files/etc/init.d ./package/base-files/files/etc/uci-defaults ./package/base-files/files/usr/bin
 	for f in etc/init.d/mtd19-data etc/uci-defaults/99-mtd19-data etc/init.d/homeproxy-ram etc/uci-defaults/97-ram-tune; do
 		install -m 0755 "$CI_FILES/$f" "./package/base-files/files/$f"
 	done
 	sed -i 's/\r$//' ./package/base-files/files/etc/init.d/mtd19-data ./package/base-files/files/etc/uci-defaults/99-mtd19-data ./package/base-files/files/etc/init.d/homeproxy-ram ./package/base-files/files/etc/uci-defaults/97-ram-tune
+
+	#内置 CoreMark 跑分工具（静态 aarch64 二进制，开机后直接 coremark）
+	if [ -f "$CI_FILES/usr/bin/coremark" ]; then
+		install -m 0755 "$CI_FILES/usr/bin/coremark" ./package/base-files/files/usr/bin/coremark
+		[ -x ./package/base-files/files/usr/bin/coremark ] || { echo "ERROR: coremark not executable"; exit 1; }
+		CK_SUM=$(sha256sum ./package/base-files/files/usr/bin/coremark | cut -d' ' -f1)
+		if [ "$CK_SUM" != "28cff75c5295696fa57248346877cde1ea869268625033124a6a236540b786ba" ]; then
+			echo "ERROR: coremark sha256 mismatch ($CK_SUM)"; exit 1
+		fi
+		echo "coremark installed ($CK_SUM)"
+	fi
+
 	echo "mtd19-data + ram-tune installed!"
 fi
